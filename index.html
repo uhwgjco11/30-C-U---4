@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh - Virtual Museum: Explore Ancient Heritage</title>
+<style>
+  :root {
+    --bg: #fdf2f8;
+    --card: #ffffff;
+    --primary: #db2777;
+    --primary-dark: #be185d;
+    --text: #3f1d2e;
+    --muted: #9d5c78;
+    --border: #fbcfe8;
+    --ok-bg: #dcfce7;
+    --ok-bd: #16a34a;
+    --ok-text: #166534;
+    --bad-bg: #ffe4e6;
+    --bad-bd: #e11d48;
+    --bad-text: #9f1239;
+    --context-bg: #fce7f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px 16px 60px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(219, 39, 119, 0.08);
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    color: var(--primary-dark);
+    font-size: 1.6rem;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    position: sticky;
+    top: 10px;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.1);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: var(--context-bg); }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .progress-info {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  .section-head {
+    color: #9d174d;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 26px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .context-box {
+    background: var(--context-bg);
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 14px 0 18px;
+    white-space: pre-line;
+    font-size: 0.98rem;
+    color: #3f1d2e;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(219, 39, 119, 0.05);
+  }
+  .q-card.correct {
+    border-color: var(--ok-bd);
+    background: #f0fdf4;
+  }
+  .q-card.wrong {
+    border-color: var(--bad-bd);
+    background: #fff1f2;
+  }
+  .q-title {
+    font-weight: 700;
+    margin-bottom: 12px;
+    white-space: pre-line;
+  }
+  .opts {
+    display: grid;
+    gap: 8px;
+  }
+  label.opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #f5d0fe;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    background: #fff;
+  }
+  label.opt:hover { background: var(--bg); }
+  label.opt input[type="radio"] {
+    margin-top: 4px;
+    accent-color: var(--primary);
+  }
+  label.opt.is-correct {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: var(--ok-text);
+    font-weight: 600;
+  }
+  label.opt.is-wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad-bd);
+    color: var(--bad-text);
+  }
+  .explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fdf2f8;
+    border-left: 4px solid var(--primary);
+    font-size: 0.92rem;
+    color: #4a1d31;
+    white-space: pre-line;
+  }
+  .q-card.graded .explanation { display: block; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 28px 0 18px;
+  }
+  button.action-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button.action-btn:active { transform: scale(0.98); }
+  #submitBtn {
+    background: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.3);
+  }
+  #resetBtn {
+    background: #fce7f3;
+    color: #9d174d;
+    border: 1px solid var(--border);
+  }
+  #clearHistoryBtn {
+    background: #fff;
+    color: #9d174d;
+    border: 1px solid var(--border);
+  }
+  #resultBox {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  #resultBox h2 {
+    margin: 0 0 6px;
+    color: var(--primary-dark);
+  }
+  .history-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-top: 24px;
+  }
+  .history-box h3 {
+    margin: 0 0 10px;
+    color: #9d174d;
+    font-size: 1.05rem;
+  }
+  .history-item {
+    font-size: 0.9rem;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    color: var(--muted);
+  }
+  .history-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Trắc nghiệm Tiếng Anh - Virtual Museum: Explore Ancient Heritage</h1>
+    <p>Đầy đủ 30 câu hỏi, các đoạn đọc hiểu gốc, đáp án và giải thích chi tiết</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tất cả (30)</button>
+      <button class="filter-btn" data-filter="unanswered">Chưa làm</button>
+      <button class="filter-btn" data-filter="wrong">Câu sai</button>
+      <button class="filter-btn" data-filter="correct">Câu đúng</button>
+    </div>
+    <div class="progress-info" id="progressText">Đã làm: 0 / 30</div>
+  </div>
+
+  <div id="resultBox">
+    <h2 id="scoreText"></h2>
+    <p id="scoreDetail"></p>
+  </div>
+
+  <div id="quizRoot"></div>
+
+  <div class="actions">
+    <button class="action-btn" id="submitBtn">Nộp bài &amp; Xem đáp án</button>
+    <button class="action-btn" id="resetBtn">Làm lại từ đầu</button>
+    <button class="action-btn" id="clearHistoryBtn">Xóa lịch sử</button>
+  </div>
+
+  <div class="history-box">
+    <h3>Lịch sử làm bài (lưu trên máy)</h3>
+    <div id="historyList">Chưa có lượt làm bài nào.</div>
+  </div>
+</div>
+
+<script>
+const passages = [
+  {
+    id: 'p1',
+    title: 'Đoạn đọc 1 (Câu 1 – 6): VIRTUAL MUSEUM: EXPLORE ANCIENT HERITAGE',
+    text: `Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 1 to 6.
+VIRTUAL MUSEUM: EXPLORE ANCIENT HERITAGE The National History Museum is proud to introduce an interactive virtual tour platform for students and history enthusiasts. (1) ________ visitors cannot travel to the capital in person, they can still examine over 500 ancient artifacts in high-definition 3D from home.
+The website features detailed audio guides (2) ________ by leading archaeologists and cultural historians. Through interactive timelines, learners can (3) ________ a deeper understanding of how traditional crafts evolved over centuries. Our technical team is dedicated (4) ________ improving user accessibility so that rural schools can easily integrate these digital resources into history lessons.
+This online archive makes cultural education far more (5) ________ to young audiences while helping preserve fragile historical (6) ________ for future generations.`
+  },
+  {
+    id: 'p2',
+    title: 'Đoạn đọc 2 (Câu 7 – 12): DISCOVER RESPONSIBLE ECOTOURISM!',
+    text: `Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 7 to 12.
+DISCOVER RESPONSIBLE ECOTOURISM! Are you planning your next holiday and looking for an authentic travel experience that also protects nature? Ecotourism is rapidly gaining popularity among travelers across (7) ________ globe. Unlike mass tourism, which often harms fragile ecosystems, sustainable travel focuses on conserving wildlife and supporting local communities.
+In recent years, global travel organizations (8) ________ a sharp rise in demand for low-impact adventures, such as guided forest treks and community-run homestays. Choosing eco-friendly tours is rewarding because (9) ________ you interact with local traditions, the deeper your appreciation for cultural diversity becomes. Furthermore, responsible tourists always (10) ________ an effort to minimize plastic waste and respect wildlife habitats during their trips.
+Before setting off, make sure to pack reusable water bottles, biodegradable sunscreen, and other (11) ________ so you leave zero trace behind. Book your sustainable journey today and turn your vacation into a meaningful (12) ________ for both you and the planet!`
+  },
+  {
+    id: 'p3',
+    title: 'Phần sắp xếp câu / đoạn văn (Câu 13 – 17)',
+    text: `Mark the letter A, B, C or D on your answer sheet to indicate the best arrangement of utterances or sentences to make a cohesive and coherent exchange or text in each of the following questions from 13 to 17.`
+  },
+  {
+    id: 'p4',
+    title: 'Phần câu hỏi lẻ (Câu 18 – 22)',
+    text: `Mark the letter A, B, C, D on your answer sheet to indicate the correct answer to each of the following questions.`
+  },
+  {
+    id: 'p5',
+    title: 'Đoạn đọc 3 (Câu 23 – 30): Robots',
+    text: `Read and mark the letter to indicate the correct answer to each of the questions from 23 to 30.
+Robots are no longer just science fiction. They are becoming part of our daily lives in ways we couldn’t have imagined years ago. In homes, some robots vacuum floors, clean windows, and even mow the lawn. In hospitals, robots help perform surgeries with greater precision. They can also deliver medicine and assist doctors and nurses.
+In the business world, robots are used in factories to build cars, pack goods, or check for product quality. These machines can work nonstop, which saves time and money. Though they are often more efficient than humans at repetitive tasks, robots cannot think or feel like people.
+One exciting area of development is in education. Some schools use robots to teach foreign languages or help students with learning difficulties. These robots can interact with students, ask questions, and give feedback. However, many educators believe that robots can’t replace human teachers because they lack emotional understanding.
+Although robots bring many benefits, they also raise concerns. Some people fear that robots may take away jobs, especially in industries like manufacturing or transportation. Others worry about privacy and safety. Experts suggest that instead of replacing people, robots should be used to support and improve human work.`
+  }
+];
+
+const questions = [
+  {
+    id: 1, group: 'p1', q: 'Question 1.',
+    options: { A: 'Although', B: 'However', C: 'Therefore', D: 'Moreover' },
+    answer: 'A',
+    explain: 'Hai mệnh đề trong cùng một câu có quan hệ tương phản ("khách tham quan không thể đến thủ đô trực tiếp" >< "họ vẫn có thể xem hơn 500 cổ vật dưới dạng 3D từ nhà"). Phía sau là mệnh đề đầy đủ (S + V) nên dùng liên từ Although (Mặc dù). (However, Therefore, Moreover đều cần đứng sau dấu chấm/chấm phẩy và có dấu phẩy theo sau).'
+  },
+  {
+    id: 2, group: 'p1', q: 'Question 2.',
+    options: { A: 'recording', B: 'recorded', C: 'which recorded', D: 'who record' },
+    answer: 'B',
+    explain: 'Rút gọn mệnh đề quan hệ ở thể bị động: detailed audio guides (which are) recorded by leading archaeologists... (các hướng dẫn âm thanh chi tiết được thu âm bởi các nhà khảo cổ học hàng đầu...).'
+  },
+  {
+    id: 3, group: 'p1', q: 'Question 3.',
+    options: { A: 'make', B: 'pay', C: 'gain', D: 'put' },
+    answer: 'C',
+    explain: 'Cụm từ cố định (collocation): gain a deeper understanding of something (có được sự hiểu biết sâu sắc hơn về điều gì).'
+  },
+  {
+    id: 4, group: 'p1', q: 'Question 4.',
+    options: { A: 'to', B: 'for', C: 'in', D: 'with' },
+    answer: 'A',
+    explain: 'Cấu trúc cố định: be dedicated to + V-ing / N (tận tụy/dành trọn tâm huyết cho việc gì). (dedicated to improving user accessibility).'
+  },
+  {
+    id: 5, group: 'p1', q: 'Question 5.',
+    options: { A: 'access', B: 'accessible', C: 'accessibly', D: 'accessibility' },
+    answer: 'B',
+    explain: 'Cấu trúc make + O + adj (make cultural education far more accessible - khiến giáo dục văn hóa trở nên dễ tiếp cận hơn nhiều). Các đáp án khác: access (danh từ/động từ), accessibly (trạng từ), accessibility (danh từ).'
+  },
+  {
+    id: 6, group: 'p1', q: 'Question 6.',
+    options: { A: 'ingredients', B: 'commutes', C: 'salaries', D: 'treasures' },
+    answer: 'D',
+    explain: 'Dựa vào ngữ cảnh bảo tàng lịch sử quốc gia và cổ vật -> historical treasures (những báu vật lịch sử). Các đáp án khác: ingredients (nguyên liệu), commutes (việc đi lại làm việc), salaries (tiền lương).'
+  },
+  {
+    id: 7, group: 'p2', q: 'Question 7.',
+    options: { A: 'a', B: 'an', C: 'the', D: 'no article' },
+    answer: 'C',
+    explain: 'Cụm từ cố định: across the globe (khắp toàn cầu). Danh từ chỉ vật duy nhất như globe luôn đi với mạo từ the.'
+  },
+  {
+    id: 8, group: 'p2', q: 'Question 8.',
+    options: { A: 'observe', B: 'observed', C: 'have observed', D: 'were observing' },
+    answer: 'C',
+    explain: 'Đầu câu có dấu hiệu thời gian In recent years (trong những năm gần đây) -> dùng thì Hiện tại hoàn thành (have/has + V3/ed). Chủ ngữ organizations là số nhiều nên chọn have observed.'
+  },
+  {
+    id: 9, group: 'p2', q: 'Question 9.',
+    options: {
+      A: 'the more closely',
+      B: 'the most closely',
+      C: 'more and more closely',
+      D: 'the closer'
+    },
+    answer: 'A',
+    explain: 'Cấu trúc so sánh kép (Double comparative): The + so sánh hơn + S + V, the + so sánh hơn + S + V (càng... càng...). Sau chỗ trống là động từ thường interact nên ta cần một trạng từ ở dạng so sánh hơn -> the more closely (bạn tương tác càng gắn bó/sâu sát với truyền thống địa phương, sự trân trọng của bạn đối với đa dạng văn hóa càng sâu sắc hơn).'
+  },
+  {
+    id: 10, group: 'p2', q: 'Question 10.',
+    options: { A: 'make', B: 'do', C: 'take', D: 'put' },
+    answer: 'A',
+    explain: 'Cụm từ cố định (collocation): make an effort to do something (nỗ lực làm gì).'
+  },
+  {
+    id: 11, group: 'p2', q: 'Question 11.',
+    options: {
+      A: 'items essential travel',
+      B: 'travel essential items',
+      C: 'essential items travel',
+      D: 'essential travel items'
+    },
+    answer: 'D',
+    explain: 'Trật tự cụm danh từ đúng: Tính từ + Danh từ phụ + Danh từ chính. essential (tính từ: thiết yếu) + travel (danh từ phụ chỉ mục đích: du lịch) + items (danh từ chính: các vật dụng) -> các vật dụng du lịch thiết yếu.'
+  },
+  {
+    id: 12, group: 'p2', q: 'Question 12.',
+    options: { A: 'schedule', B: 'experience', C: 'routine', D: 'appliance' },
+    answer: 'B',
+    explain: 'Ngữ cảnh nói về việc biến kỳ nghỉ (vacation) thành một trải nghiệm ý nghĩa cho cả bạn và hành tinh -> meaningful experience. Các đáp án khác: schedule (lịch trình), routine (thói quen hằng ngày), appliance (thiết bị gia dụng).'
+  },
+  {
+    id: 13, group: 'p3',
+    q: `Question 13:
+a. Mark: Yes, I have! It sounds like a great way to help the environment. Are you planning to join?
+b. Anna: Hey Mark, have you heard about the Green Earth Cleanup Day this weekend?
+c. Anna: Definitely! I think it will be fun and rewarding to clean up the park and plant some trees. How about you?`,
+    options: { A: 'c – a – b', B: 'a – b – c', C: 'b – a – c', D: 'b – c – a' },
+    answer: 'C',
+    explain: 'b (Mở đầu hội thoại): Anna chào Mark và hỏi cậu đã nghe về ngày dọn dẹp môi trường Green Earth Cleanup Day cuối tuần này chưa.\na (Trả lời và hỏi lại): Mark trả lời "Yes, I have!" và hỏi ngược lại Anna có định tham gia không.\nc (Đáp lại và nối tiếp câu chuyện): Anna khẳng định "Definitely!" và hỏi lại ý Mark (How about you?).'
+  },
+  {
+    id: 14, group: 'p3',
+    q: `Question 14:
+a. Sarah: No, I haven't. But I’ve heard it’s beautiful. Was the hike difficult?
+b. Sarah: Hi Tom, how was your weekend?
+c. Tom: It was great, thanks! I went hiking with some friends. We went to a mountain nearby. Have you ever been there?
+d. Tom: It was a bit challenging, but the view at the top was worth it. We could see the whole city from there. I really enjoyed it!
+e. Sarah: That sounds amazing! I love hiking, but I haven’t done it in a while. Maybe I should join you next time.`,
+    options: { A: 'e – c – a – b – d', B: 'b – c – a – e – d', C: 'b – c – a – d – e', D: 'e – b – a – d – c' },
+    answer: 'C',
+    explain: 'b (Mở đầu hội thoại): Sarah chào Tom và hỏi cuối tuần của cậu thế nào.\nc (Trả lời và hỏi lại): Tom kể đi leo núi với bạn và hỏi Sarah đã từng đến đó chưa (Have you ever been there?).\na (Trả lời và hỏi tiếp): Sarah đáp "No, I haven\'t" và hỏi chuyến leo núi có khó không (Was the hike difficult?).\nd (Trả lời câu hỏi): Tom chia sẻ rằng hơi thử thách nhưng cảnh trên đỉnh núi rất xứng đáng.\ne (Phản hồi kết lại): Sarah khen nghe tuyệt vời quá (That sounds amazing!) và bảo có lẽ lần sau mình sẽ đi cùng.'
+  },
+  {
+    id: 15, group: 'p3',
+    q: `Question 15:
+Hi Emma,
+I hope you’re doing well!
+a. It’s been a while since we last talked, and I wanted to catch up with you. How have you been?
+b. By the way, I’m planning to visit our “dream” city next month. Let me know if you’re available.
+c. I’ve been keeping busy with work, but everything is going well.
+d. Last weekend, I went to the beach with my family. It was a nice break, and we had a great time swimming and relaxing by the sea.
+e. How about you? What have you been up to lately?
+Looking forward to hearing from you.
+Best wishes,
+Minh Phat`,
+    options: { A: 'd – c – b – e – a', B: 'd – a – c – b – e', C: 'a – d – c – e – b', D: 'a – c – d – e – b' },
+    answer: 'D',
+    explain: 'a (Mở đầu thư): Lâu rồi không nói chuyện, muốn hỏi thăm tình hình của Emma.\nc (Chia sẻ tình hình bản thân): Dạo này mình bận công việc nhưng mọi thứ vẫn ổn.\nd (Kể thêm hoạt động cụ thể gần đây): Cuối tuần trước đi biển cùng gia đình rất vui.\ne (Hỏi lại người nhận): "How about you? What have you been up to lately?" (Còn bạn thì sao? Dạo này bạn làm gì?).\nb (Chốt lại trước khi kết thư): Dùng "By the way" (Nhân tiện) để rủ rê kế hoạch tháng tới ghé thăm thành phố trong mơ của hai đứa.'
+  },
+  {
+    id: 16, group: 'p3',
+    q: `Question 16:
+a. First, it helps you connect with people from different cultures and understand their way of life.
+b. Learning a new language can be challenging, but it is also very rewarding.
+c. Overall, the benefits of learning a new language far outweigh the challenges, and it can truly enrich your life.
+d. Although it takes time and effort to master a new language, regular practice and patience are key to improvement.
+e. Additionally, knowing a second language can open up more job opportunities and increase your chances of success in the global market.`,
+    options: { A: 'b – a – e – d – c', B: 'd – b – c – a – e', C: 'b – e – a – d – c', D: 'd – a – e – b – c' },
+    answer: 'A',
+    explain: 'b (Câu chủ đề / giới thiệu chung): Học một ngôn ngữ mới có thể thử thách nhưng cũng rất xứng đáng (challenging, but... rewarding).\na (Lợi ích thứ nhất): Dùng First (Đầu tiên) để nêu lợi ích kết nối với người từ các nền văn hóa khác.\ne (Lợi ích thứ hai): Dùng Additionally (Ngoài ra) để bổ sung lợi ích mở ra cơ hội việc làm.\nd (Nêu mặt thử thách và cách khắc phục): Dù tốn thời gian và công sức nhưng luyện tập đều đặn và kiên nhẫn là chìa khóa.\nc (Câu kết): Dùng Overall (Nhìn chung) để khẳng định lợi ích vượt xa thử thách.'
+  },
+  {
+    id: 17, group: 'p3',
+    q: `Question 17:
+a. However, this average masks substantial disparities across regions.
+b. These disparities underscore the importance of addressing educational inequalities to promote global development.
+c. Globally, the literacy rate for individuals aged 15 and above stands at 86.3%, with males at 90% and females at 82.7%.
+d. Literacy is a fundamental skill that significantly influences individual and societal development.
+e. In developed nations, literacy rates are exceptionally high, often exceeding 99%, reflecting robust educational systems. Conversely, sub-Saharan Africa faces challenges, with literacy rates around 64%, highlighting the need for targeted educational interventions.`,
+    options: { A: 'd – c – a – e – b', B: 'b – c – d – a – e', C: 'b – d – a – c – e', D: 'd – e – a – c – b' },
+    answer: 'A',
+    explain: 'd (Câu mở đầu / giới thiệu chung): Khẳng định biết chữ (Literacy) là kỹ năng cơ bản ảnh hưởng lớn đến sự phát triển của cá nhân và xã hội.\nc (Số liệu trung bình toàn cầu): Đưa ra tỷ lệ biết chữ toàn cầu ở mức 86,3%.\na (Chuyển ý tương phản): Dùng However, this average (Tuy nhiên, con số trung bình này) nối tiếp câu c để chỉ ra sự chênh lệch lớn giữa các khu vực.\ne (Dẫn chứng cụ thể về sự chênh lệch): So sánh giữa các nước phát triển (trên 99%) và châu Phi cận Sahara (khoảng 64%).\nb (Câu kết): Dùng These disparities (Những sự chênh lệch này) để nhấn mạnh tầm quan trọng của việc giải quyết bất bình đẳng giáo dục.'
+  },
+  {
+    id: 18, group: 'p4',
+    q: 'Question 18. _______ industrial zones are developed on the outskirts of the city, the greater the risk of local water and soil contamination.',
+    options: { A: 'The more rapidly', B: 'The most rapidly', C: 'More and more rapidly', D: 'The rapidlier' },
+    answer: 'A',
+    explain: 'Cấu trúc so sánh kép (Double comparative): The + so sánh hơn + S + V, the + so sánh hơn + S + V. Vế trước bổ nghĩa cho động từ are developed nên ta dùng trạng từ rapidly ở dạng so sánh hơn là The more rapidly (Các khu công nghiệp ở ngoại ô phát triển càng nhanh thì nguy cơ ô nhiễm nguồn nước và đất càng lớn).'
+  },
+  {
+    id: 19, group: 'p4',
+    q: 'Question 19. To ease traffic congestion, the municipal government has decided to _______ the main highway connecting the suburbs to the downtown area.',
+    options: { A: 'urbanise', B: 'shrink', C: 'expand', D: 'migrate' },
+    answer: 'C',
+    explain: 'Để giảm ùn tắc giao thông (ease traffic congestion), chính quyền thành phố quyết định mở rộng (expand) tuyến đường cao tốc chính. Các đáp án khác: urbanise (đô thị hóa), shrink (thu nhỏ lại), migrate (di cư).'
+  },
+  {
+    id: 20, group: 'p4',
+    q: 'Question 20. When working in a multicultural team, employees must demonstrate strong _______ skills to avoid misunderstandings and resolve conflicts effectively.',
+    options: { A: 'physical', B: 'manual', C: 'repetitive', D: 'interpersonal' },
+    answer: 'D',
+    explain: 'Ngữ cảnh nói về làm việc nhóm đa văn hóa để tránh hiểu lầm và giải quyết xung đột -> cần kỹ năng giao tiếp ứng xử / tương tác giữa các cá nhân (interpersonal skills). Các đáp án khác: physical (thể chất), manual (thủ công), repetitive (lặp đi lặp lại).'
+  },
+  {
+    id: 21, group: 'p4',
+    q: 'Question 21. Not only does remote work save employees hours of daily commuting, _______ it also enables companies to recruit talent from anywhere in the world.',
+    options: { A: 'and', B: 'but', C: 'so', D: 'or' },
+    answer: 'B',
+    explain: 'Cấu trúc tương quan đảo ngữ: Not only + trợ động từ + S + V, but + S + also + V (Không những ... mà còn ...).'
+  },
+  {
+    id: 22, group: 'p4',
+    q: 'Question 22. Applicants are required to submit a cover letter in _______ they explain why they are interested in the position and how their skills add value to the firm.',
+    options: { A: 'where', B: 'whom', C: 'when', D: 'which' },
+    answer: 'D',
+    explain: 'Đại từ quan hệ thay thế cho danh từ chỉ vật (a cover letter) và đứng sau giới từ in (in which = where -> trong bức thư xin việc đó). Không dùng in where hay in when, và whom chỉ dùng cho người.'
+  },
+  {
+    id: 23, group: 'p5',
+    q: 'Question 23: What is the main idea of the passage?',
+    options: {
+      A: 'Robots are too expensive for daily use.',
+      B: 'Robots may completely replace humans in all jobs.',
+      C: 'Robots are becoming more useful in different areas of life.',
+      D: 'Robots are only used in science and factories.'
+    },
+    answer: 'C',
+    explain: 'Bài viết lần lượt trình bày vai trò của robot trong nhiều lĩnh vực khác nhau của đời sống: trong gia đình và bệnh viện (đoạn 1), trong kinh doanh/nhà máy (đoạn 2), trong giáo dục (đoạn 3), và nêu cả lợi ích lẫn lo ngại (đoạn 4). Các đáp án khác (too expensive, completely replace, only used) đều sai hoặc quá cực đoan so với bài.'
+  },
+  {
+    id: 24, group: 'p5',
+    q: 'Question 24: The word precision in paragraph 1 is CLOSEST in meaning to _______.',
+    options: { A: 'energy', B: 'exactness', C: 'importance', D: 'speed' },
+    answer: 'B',
+    explain: 'Trong đoạn 1, "perform surgeries with greater precision" mang nghĩa thực hiện phẫu thuật với độ chính xác cao hơn -> đồng nghĩa với exactness (sự chính xác). (energy: năng lượng; importance: tầm quan trọng; speed: tốc độ).'
+  },
+  {
+    id: 25, group: 'p5',
+    q: 'Question 25: The word They in paragraph 1 refers to _______.',
+    options: { A: 'surgeries', B: 'doctors', C: 'robots', D: 'hospitals' },
+    answer: 'C',
+    explain: 'Câu gốc trong đoạn 1: "In hospitals, robots help perform surgeries with greater precision. They can also deliver medicine and assist doctors and nurses." -> They thay thế cho robots.'
+  },
+  {
+    id: 26, group: 'p5',
+    q: 'Question 26: The word repetitive in paragraph 2 could best be replaced by _______.',
+    options: { A: 'unusual', B: 'repeated', C: 'relaxing', D: 'creative' },
+    answer: 'B',
+    explain: 'Trong đoạn 2, repetitive tasks là những công việc lặp đi lặp lại -> từ thay thế sát nghĩa nhất là repeated. (unusual: khác thường; relaxing: thư giãn; creative: sáng tạo).'
+  },
+  {
+    id: 27, group: 'p5',
+    q: '27: Which of the following best explains the sentence: "Robots cannot think or feel like people."',
+    options: {
+      A: 'Robots don’t have human emotions or intelligence.',
+      B: 'Robots can understand human feelings clearly.',
+      C: 'Robots may work faster than people in some jobs.',
+      D: 'Robots are often confused by emotions.'
+    },
+    answer: 'A',
+    explain: 'Câu "Robots cannot think or feel like people" (Robot không thể suy nghĩ hay cảm nhận như con người) đồng nghĩa với việc chúng không có trí tuệ (think -> intelligence) hay cảm xúc (feel -> emotions) của con người.'
+  },
+  {
+    id: 28, group: 'p5',
+    q: 'Question 28: Which of the following is TRUE according to the passage?',
+    options: {
+      A: 'Robots are mainly used to replace doctors in surgeries.',
+      B: 'All teachers agree that robots are better at teaching.',
+      C: 'Some robots can communicate with students.',
+      D: 'Robots are not yet used in homes.'
+    },
+    answer: 'C',
+    explain: 'Dựa vào đoạn 3: "Some schools use robots to teach foreign languages... These robots can interact with students, ask questions, and give feedback." (tương tác, đặt câu hỏi và đưa ra phản hồi -> giao tiếp với học sinh). Các đáp án khác sai vì mâu thuẫn với thông tin trong bài.'
+  },
+  {
+    id: 29, group: 'p5',
+    q: 'Question 29: In which paragraph does the writer explain how robots are used in factories?',
+    options: { A: 'Paragraph 1', B: 'Paragraph 2', C: 'Paragraph 3', D: 'Paragraph 4' },
+    answer: 'B',
+    explain: 'Đoạn 2 nói rõ: "In the business world, robots are used in factories to build cars, pack goods, or check for product quality."'
+  },
+  {
+    id: 30, group: 'p5',
+    q: 'Question 30: What is the writer’s attitude toward robots?',
+    options: {
+      A: 'Strongly negative',
+      B: 'Fully supportive',
+      C: 'Balanced – both benefits and concerns',
+      D: 'Unsure'
+    },
+    answer: 'C',
+    explain: 'Tác giả giữ thái độ khách quan, cân bằng khi vừa nêu nhiều lợi ích của robot trong các lĩnh vực (đoạn 1, 2, 3), vừa đề cập đến những mối lo ngại về mất việc làm, quyền riêng tư và an toàn ở đoạn 4 ("Although robots bring many benefits, they also raise concerns").'
+  }
+];
+
+const HISTORY_KEY = 'eng_quiz_virtual_museum_history_v1';
+let isGraded = false;
+let currentFilter = 'all';
+
+function renderQuiz() {
+  const root = document.getElementById('quizRoot');
+  root.innerHTML = '';
+  passages.forEach(p => {
+    const sectionWrap = document.createElement('div');
+    sectionWrap.className = 'quiz-section';
+    sectionWrap.dataset.group = p.id;
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.textContent = p.title;
+    sectionWrap.appendChild(head);
+
+    if (p.text) {
+      const ctx = document.createElement('div');
+      ctx.className = 'context-box';
+      ctx.textContent = p.text;
+      sectionWrap.appendChild(ctx);
+    }
+
+    const groupQs = questions.filter(q => q.group === p.id);
+    groupQs.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `card-${q.id}`;
+      card.dataset.qid = q.id;
+      card.dataset.group = p.id;
+
+      const title = document.createElement('div');
+      title.className = 'q-title';
+      title.textContent = q.q;
+      card.appendChild(title);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'opts';
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        label.dataset.letter = letter;
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `q${q.id}`;
+        input.value = letter;
+        input.addEventListener('change', updateProgress);
+
+        const span = document.createElement('span');
+        span.innerHTML = `<strong>${letter}.</strong> ${q.options[letter]}`;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optsDiv.appendChild(label);
+      });
+      card.appendChild(optsDiv);
+
+      const exp = document.createElement('div');
+      exp.className = 'explanation';
+      exp.innerHTML = `<strong>Đáp án: ${q.answer}. ${q.options[q.answer]}</strong>\nGiải thích: ${q.explain}`;
+      card.appendChild(exp);
+
+      sectionWrap.appendChild(card);
+    });
+
+    root.appendChild(sectionWrap);
+  });
+}
+
+function getSelected(qid) {
+  const checked = document.querySelector(`input[name="q${qid}"]:checked`);
+  return checked ? checked.value : null;
+}
+
+function updateProgress() {
+  let done = 0;
+  questions.forEach(q => { if (getSelected(q.id)) done++; });
+  document.getElementById('progressText').textContent = `Đã làm: ${done} / ${questions.length}`;
+  if (currentFilter !== 'all') applyFilter(currentFilter);
+}
+
+function applyFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter);
+  });
+  questions.forEach(q => {
+    const card = document.getElementById(`card-${q.id}`);
+    const sel = getSelected(q.id);
+    let show = true;
+    if (filter === 'unanswered') show = !sel;
+    else if (filter === 'correct') show = isGraded && sel === q.answer;
+    else if (filter === 'wrong') show = isGraded && sel !== q.answer;
+    card.style.display = show ? 'block' : 'none';
+  });
+}
+
+function gradeQuiz() {
+  isGraded = true;
+  let correctCount = 0;
+  let answeredCount = 0;
+  questions.forEach(q => {
+    const card = document.getElementById(`card-${q.id}`);
+    const sel = getSelected(q.id);
+    if (sel) answeredCount++;
+    card.classList.add('graded');
+    card.classList.remove('correct', 'wrong');
+    card.querySelectorAll('label.opt').forEach(lb => {
+      lb.classList.remove('is-correct', 'is-wrong');
+      if (lb.dataset.letter === q.answer) lb.classList.add('is-correct');
+      else if (lb.dataset.letter === sel && sel !== q.answer) lb.classList.add('is-wrong');
+    });
+    if (sel === q.answer) {
+      correctCount++;
+      card.classList.add('correct');
+    } else {
+      card.classList.add('wrong');
+    }
+  });
+
+  const score10 = ((correctCount / questions.length) * 10).toFixed(2);
+  document.getElementById('resultBox').style.display = 'block';
+  document.getElementById('scoreText').textContent = `Điểm: ${score10} / 10 (${correctCount} / ${questions.length} câu đúng)`;
+  document.getElementById('scoreDetail').textContent = `Bạn đã trả lời ${answeredCount}/${questions.length} câu. Kéo xuống xem giải thích chi tiết từng câu.`;
+  saveHistory(correctCount, questions.length, score10);
+  renderHistory();
+  applyFilter(currentFilter);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  isGraded = false;
+  document.getElementById('resultBox').style.display = 'none';
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('graded', 'correct', 'wrong'));
+  document.querySelectorAll('label.opt').forEach(l => l.classList.remove('is-correct', 'is-wrong'));
+  updateProgress();
+  applyFilter('all');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function saveHistory(correct, total, score10) {
+  const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  list.unshift({
+    time: new Date().toLocaleString('vi-VN'),
+    correct, total, score10
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  if (!list.length) {
+    box.textContent = 'Chưa có lượt làm bài nào.';
+    return;
+  }
+  box.innerHTML = list.map((item, idx) =>
+    `<div class="history-item">#${idx + 1} — <strong>${item.score10}/10</strong> (${item.correct}/${item.total} câu đúng) · ${item.time}</div>`
+  ).join('');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+});
+document.getElementById('submitBtn').addEventListener('click', gradeQuiz);
+document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+});
+
+renderQuiz();
+renderHistory();
+</script>
+</body>
+</html>
